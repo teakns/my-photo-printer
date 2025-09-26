@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>사진 업로드 & 인쇄</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #f7fafc;
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .printable-area, .printable-area * {
+                visibility: visible;
+            }
+            .printable-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4">
+
+    <div class="bg-white p-8 rounded-xl shadow-xl w-full max-w-2xl">
+        <h1 class="text-3xl font-bold text-center mb-6 text-gray-800">사진 업로드 & 인쇄</h1>
+        <p class="text-center text-gray-600 mb-8">휴대폰 또는 PC에서 사진을 선택하여 인쇄하세요.</p>
+        
+        <!-- File input and label -->
+        <label for="file-input" class="w-full block bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-3 px-6 rounded-lg cursor-pointer transition duration-300 ease-in-out text-center">
+            사진 선택
+        </label>
+        <input id="file-input" type="file" accept="image/*" class="hidden" onchange="previewImage(event)">
+
+        <!-- Preview area -->
+        <div id="preview" class="mt-8 border-2 border-dashed border-gray-300 rounded-lg p-4 flex justify-center items-center h-96 overflow-hidden bg-gray-50">
+            <span class="text-gray-400">여기에 사진 미리보기가 표시됩니다.</span>
+        </div>
+        
+        <!-- Print button -->
+        <button id="print-button" onclick="printPage()" class="mt-8 w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg shadow-md transition duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-green-400 focus:ring-opacity-75 disabled:bg-gray-400" disabled>
+            인쇄하기
+        </button>
+    </div>
+
+    <script>
+        // Print button element
+        const printButton = document.getElementById('print-button');
+        
+        // Preview area element
+        const previewArea = document.getElementById('preview');
+
+        /**
+         * Previews the selected image file.
+         * @param {Event} event The file change event.
+         */
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewArea.innerHTML = `<img src="${e.target.result}" alt="Uploaded Image" class="max-w-full max-h-full object-contain printable-area">`;
+                    printButton.disabled = false; // Enable the print button
+                }
+                reader.readAsDataURL(file);
+            } else {
+                previewArea.innerHTML = `<span class="text-gray-400">여기에 사진 미리보기가 표시됩니다.</span>`;
+                printButton.disabled = true; // Disable the print button
+            }
+        }
+
+        /**
+         * Prints the page.
+         */
+        function printPage() {
+            window.print();
+        }
+    </script>
+</body>
+</html>
